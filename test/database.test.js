@@ -12,12 +12,12 @@ const env = {
   HORIZONDB_TOKEN_SCOPE: 'https://database.example/.default'
 };
 
-test('requires a HorizonDB host, explicit user-assigned identity, and Entra scope', () => {
+test('requires a HorizonDB host and Entra scope while allowing either managed identity type', () => {
   assert.equal(databaseConfig(env).user, 'guide-runtime');
+  assert.equal(databaseConfig({ ...env, AZURE_CLIENT_ID: '' }).clientId, undefined);
   for (const changes of [
     { HORIZONDB_HOST: 'example.com' },
     { HORIZONDB_HOST: 'x..y.horizondb.azure.com' },
-    { AZURE_CLIENT_ID: '' },
     { AZURE_CLIENT_ID: 'not-a-client-id' },
     { HORIZONDB_TOKEN_SCOPE: 'http://database.example/.default' },
     { HORIZONDB_TOKEN_SCOPE: 'https://database.example/not-a-scope' },

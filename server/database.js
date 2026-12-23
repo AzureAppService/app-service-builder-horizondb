@@ -25,8 +25,8 @@ function databaseConfig(env) {
     throw new ConfigurationError('HORIZONDB_HOST must be an Azure HorizonDB hostname.');
   }
 
-  const clientId = required(env, 'AZURE_CLIENT_ID');
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clientId)) {
+  const clientId = env.AZURE_CLIENT_ID?.trim() || undefined;
+  if (clientId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clientId)) {
     throw new ConfigurationError('AZURE_CLIENT_ID must be a managed identity client ID.');
   }
 
@@ -51,7 +51,9 @@ function databaseConfig(env) {
   };
 }
 
-function createPool(config, credential = new ManagedIdentityCredential({ clientId: config.clientId })) {
+function createPool(config, credential = new ManagedIdentityCredential(
+  config.clientId ? { clientId: config.clientId } : {}
+)) {
   const pool = new Pool({
     host: config.host,
     port: 5432,
